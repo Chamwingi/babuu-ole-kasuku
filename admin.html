@@ -496,10 +496,21 @@ insertButton.style.cursor = 'pointer';
 insertButton.addEventListener('click', function () {
 
   const contentField = document.querySelector('#content');
+const existingMarkers =
+  contentField.value.match(/\[PICHA\s+\d+\]/gi) || [];
 
-const marker = '\n[PICHA ' +
-  (selectedImageFiles.length) +
-  ']\n';
+const markerNumbers = existingMarkers.map(marker =>
+  parseInt(marker.match(/\d+/)[0], 10)
+);
+
+const highestMarkerNumber = markerNumbers.length
+  ? Math.max(...markerNumbers)
+  : 0;
+
+const nextMarkerNumber = highestMarkerNumber + 1;
+
+const marker = '\n[PICHA ' + nextMarkerNumber + ']\n';
+
   const start = contentField.selectionStart;
   const end = contentField.selectionEnd;
 
