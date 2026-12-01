@@ -687,7 +687,7 @@ if (editingPostId) {
     category: category,
     content: content,
     image_url: image_url,
-    image_urls: image_urls,
+    image_urls: JSON.stringify(image_urls),
     image_captions: imageCaptions
   };
 
@@ -705,22 +705,24 @@ if (editingPostId) {
   error = result.error;
 
 } else {
-const result = await supabaseClient
-  .from('posts')
-  .insert([
-    {
-      title: title,
-      category: category,
-      content: content,
-      image_url: image_url,
-      image_urls: image_urls || [],
-      image_captions: imageCaptions
-    }
-  ])
-  .select();
+
+  const result = await supabaseClient
+    .from('posts')
+    .insert([
+      {
+        title: title,
+        category: category,
+        content: content,
+        image_url: image_url,
+        image_urls: JSON.stringify(imageUrls || []),
+        image_captions: imageCaptions
+      }
+    ])
+    .select();
 
   data = result.data;
   error = result.error;
+
 }
 
 if (error) {
