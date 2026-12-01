@@ -395,10 +395,26 @@ console.log('Admin ameingia:', data.user.email);
   const publishButton = document.querySelector('#publish-news');
 let editingPostId = null;
 let isSaving = false;
-    const imageFile = document.querySelector('#image_file');
-    const imagePreview = document.querySelector('#image_preview');
+   const imageFile = document.querySelector('#image_file');
+const imagePreview = document.querySelector('#image_preview');
+
+let selectedImageFiles = [];
+
 imageFile.addEventListener('change', function () {
-  const files = imageFile.files;
+const files = imageFile.files;
+
+for (const file of files) {
+  const alreadyAdded = selectedImageFiles.some(
+    existingFile =>
+      existingFile.name === file.name &&
+      existingFile.size === file.size &&
+      existingFile.lastModified === file.lastModified
+  );
+
+  if (!alreadyAdded) {
+    selectedImageFiles.push(file);
+  }
+}
 
   console.log("IDADI YA PICHA:", files.length);
 
@@ -482,9 +498,8 @@ insertButton.addEventListener('click', function () {
   const contentField = document.querySelector('#content');
 
 const marker = '\n[PICHA ' +
-  (existingImages + currentImageIndex + 1) +
+  (selectedImageFiles.length) +
   ']\n';
-
   const start = contentField.selectionStart;
   const end = contentField.selectionEnd;
 
@@ -595,10 +610,9 @@ try {
   // NA ZIONGEZE MWISHONI
   // =====================================
 
-  if (files && files.length > 0) {
+ if (selectedImageFiles && selectedImageFiles.length > 0) {
 
-    for (const file of files) {
-
+  for (const file of selectedImageFiles) {
       if (!file.type.startsWith('image/')) {
         throw new Error(
           'Tafadhali chagua faili za picha tu.'
@@ -733,11 +747,14 @@ if (error) {
 }
         alert('Habari imechapishwa kikamilifu! 🎉');
 editingPostId = null;
-        document.querySelector('#title').value = '';
-        document.querySelector('#content').value = '';
-        imageFile.value = '';
-imagePreview.innerHTML = '';
 
+document.querySelector('#title').value = '';
+document.querySelector('#content').value = '';
+
+imageFile.value = '';
+selectedImageFiles = [];
+
+imagePreview.innerHTML = '';
      console.log('Habari imehifadhiwa:', data);
 loadPostsForEdit();
 
