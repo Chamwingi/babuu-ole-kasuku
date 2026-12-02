@@ -341,53 +341,6 @@ makalaPosts.innerHTML = data.map(post => {
 }).join('');
 
      
-  }
-` : post.image_url ? `
-  <div style="margin-bottom:20px; text-align:center;">
-
-    <img
-      src="${post.image_url}"
-      alt="${post.title || 'Makala'}"
-      style="width:100%; border-radius:10px;">
-
-  </div>
-` : ''}
-
-          <p>
-            ${(post.content || '').replace(/\n/g, '<br>')}
-          </p>
-
-
-          <p>
-            <strong>Kategoria:</strong>
-            ${post.category || 'Makala'}
-          </p>
-
-
-          <div class="buttons">
-
-            <a
-              class="share"
-              href="https://wa.me/?text=${encodeURIComponent(
-                post.title + ' - BABUU OLE KASUKU'
-              )}"
-              target="_blank">
-              📱 Shiriki WhatsApp
-            </a>
-
-
-            <a
-              class="share"
-              href="https://www.facebook.com/sharer/sharer.php?u=https://chamwingi.github.io/babuu-ole-kasuku/"
-              target="_blank">
-              🔵 Shiriki Facebook
-            </a>
-
-          </div>
-
-        </div>
-
-      `).join('');
 
     }
 
