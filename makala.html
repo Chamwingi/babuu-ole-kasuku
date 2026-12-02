@@ -253,7 +253,15 @@ makalaPosts.innerHTML = data.map(post => {
   // Ingiza picha katika nafasi zilizoainishwa
   const usedImages = new Set();
 
+
+  // Badilisha mistari mipya ya maudhui kwanza
   let renderedContent = content.replace(
+    /\n/g,
+    '<br>'
+  );
+
+  // Kisha ingiza picha katika nafasi zilizoainishwa
+  renderedContent = renderedContent.replace(
     /\[\[PICHA_(\d+)\]\]/gi,
     (marker, number) => {
 
@@ -269,11 +277,6 @@ makalaPosts.innerHTML = data.map(post => {
 
       return '';
     }
-  );
-
-  renderedContent = renderedContent.replace(
-    /\n/g,
-    '<br>'
   );
 
   // Picha ambazo hazijawekewa alama
