@@ -203,62 +203,180 @@
       }
 
 
-      hadithiPosts.innerHTML = data.map(post => `
+    hadithiPosts.innerHTML = '';
 
-        <div class="card">
+function parseArray(value) {
+  if (Array.isArray(value)) return value;
 
-          <h2>${post.title || ''}</h2>
+  if (typeof value === 'string' && value.trim()) {
+    try {
+      const parsed = JSON.parse(value);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+      return [];
+    }
+  }
 
+  return [];
+}
 
-          ${post.image_urls ? `
-            ${JSON.parse(post.image_urls).map(url => `
-              <img
-                src="${url}"
-                alt="${post.title || 'Hadithi'}">
-            `).join('')}
-          ` : post.image_url ? `
-            <img
-              src="${post.image_url}"
-              alt="${post.title || 'Hadithi'}">
-          ` : ''}
+data.forEach(post => {
+  const card = document.createElement('div');
+  card.className = 'card';
 
+  const title = document.createElement('h2');
+  title.textContent = post.title || '';
+  card.appendChild(title);
 
-          <p>
-            ${(post.content || '').replace(/\n/g, '<br>')}
-          </p>
+  let imageUrls = parseArray(post.image_urls);
 
+  if (imageUrls.length === 0 && post.image_url) {
+    imageUrls = [post.image_url];
+  }
 
-          <p>
-            <strong>Kategoria:</strong>
-            ${post.category || 'Hadithi'}
-          </p>
+  const captions = parseArray(post.image_captions);
+  const content = post.content || '';
 
+  const usedImages = new Set();
+  const markerRegex = /\[\[PICHA_(\d+)\]\]/gi;
+  const hasImageMarkers = markerRegex.test(content);
 
-          <div class="buttons">
+  function createImage(index) {
+    if (!imageUrls[index]) return;
 
-            <a
-              class="share"
-              href="https://wa.me/?text=${encodeURIComponent(
-                post.title + ' - BABUU OLE KASUKU'
-              )}"
-              target="_blank">
-              📱 Shiriki WhatsApp
-            </a>
+    const imageBox = document.createElement('div');
+    imageBox.style.marginBottom = '20px';
 
+    const img = document.createElement('img');
+    img.src = imageUrls[index];
+    img.alt = post.title || 'Hadithi';
+    img.style.width = '100%';
+    img.style.borderRadius = '10px';
+    img.style.display = 'block';
 
-            <a
-              class="share"
-              href="https://www.facebook.com/sharer/sharer.php?u=https://chamwingi.github.io/babuu-ole-kasuku/"
-              target="_blank">
-              🔵 Shiriki Facebook
-            </a>
+    imageBox.appendChild(img);
 
-          </div>
+    if (captions[index]) {
+      const caption = document.createElement('p');
+      caption.textContent = captions[index];
+      caption.style.textAlign = 'center';
+      caption.style.fontStyle = 'italic';
+      imageBox.appendChild(caption);
+    }
 
-        </div>
+    card.appendChild(imageBox);
+    usedImages.add(index);
+  }
 
-      `).join('');
+  function appendTextWithBreaks(parent, text) {
+    const lines = text.split('\n');
 
+    lines.forEach((line, index) => {
+      parent.appendChild(document.createTextNode(line));
+
+      if (index < lines.length - 1) {
+        parent.appendChild(document.createElement('br'));
+      }
+    });
+  }
+
+  if (hasImageMarkers) {
+    markerRegex.lastIndex = 0;
+
+    const paragraph = document.createElement('p');
+    let lastIndex = 0;
+    let match;
+
+    while ((match = markerRegex.exec(content)) !== null) {
+      const textBefore = content.slice(lastIndex, match.index);
+      appendTextWithBreaks(paragraph, textBefore);
+
+      const imageNumber = parseInt(match[1], 10);
+      const imageIndex = imageNumber - 1;
+
+      if (imageUrls[imageIndex]) {
+        card.appendChild(paragraph);
+        createImage(imageIndex);
+
+        const newParagraph = document.createElement('p');
+        paragraph.replaceWith(paragraph);
+        lastIndex = markerRegex.lastIndex;
+
+        // End this paragraph and continue after the image
+        card.appendChild(newParagraph);
+        paragraph = newParagraph;
+      } else {
+        appendTextWithBreaks(
+          paragraph,
+          match[0]
+        );
+        lastIndex = markerRegex.lastIndex;
+      }
+    }
+
+    appendTextWithBreaks(
+      paragraph,
+      content.slice(lastIndex)
+    );
+
+    card.appendChild(paragraph);
+
+    // Picha ambazo hazikutajwa kwa alama ziwekwe mwisho
+    imageUrls.forEach((url, index) => {
+      if (!usedImages.has(index)) {
+        createImage(index);
+      }
+    });
+
+  } else {
+    // Hadithi za zamani: picha zibaki juu
+    imageUrls.forEach((url, index) => {
+      createImage(index);
+    });
+
+    const paragraph = document.createElement('p');
+    appendTextWithBreaks(paragraph, content);
+    card.appendChild(paragraph);
+  }
+
+  const category = document.createElement('p');
+  const categoryLabel = document.createElement('strong');
+  categoryLabel.textContent = 'Kategoria: ';
+  category.appendChild(categoryLabel);
+  category.appendChild(
+    document.createTextNode(post.category || 'Hadithi')
+  );
+  card.appendChild(category);
+
+  const buttons = document.createElement('div');
+  buttons.className = 'buttons';
+
+  const whatsapp = document.createElement('a');
+  whatsapp.className = 'share';
+  whatsapp.href =
+    'https://wa.me/?text=' +
+    encodeURIComponent((post.title || '') + ' - BABUU OLE KASUKU');
+  whatsapp.target = '_blank';
+  whatsapp.rel = 'noopener';
+  whatsapp.textContent = '📱 Shiriki WhatsApp';
+
+  const facebook = document.createElement('a');
+  facebook.className = 'share';
+  facebook.href =
+    'https://www.facebook.com/sharer/sharer.php?u=' +
+    encodeURIComponent(
+      'https://chamwingi.github.io/babuu-ole-kasuku/'
+    );
+  facebook.target = '_blank';
+  facebook.rel = 'noopener';
+  facebook.textContent = '🔵 Shiriki Facebook';
+
+  buttons.appendChild(whatsapp);
+  buttons.appendChild(facebook);
+  card.appendChild(buttons);
+
+  hadithiPosts.appendChild(card);
+});
     }
 
 
