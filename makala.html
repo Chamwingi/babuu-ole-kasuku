@@ -192,9 +192,11 @@
       }
 
 
-makalaPosts.innerHTML = data.map(post => {
+makalaPosts.innerHTML = '';
 
-  // Pata picha zote za makala
+data.forEach(post => {
+
+  // Pata picha za makala
   let imageUrls = [];
 
   try {
@@ -205,6 +207,10 @@ makalaPosts.innerHTML = data.map(post => {
     }
   } catch (error) {
     console.error('Tatizo la picha:', error);
+  }
+
+  if (!Array.isArray(imageUrls)) {
+    imageUrls = [];
   }
 
   // Pata maelezo ya picha
@@ -220,128 +226,218 @@ makalaPosts.innerHTML = data.map(post => {
     console.error('Tatizo la maelezo ya picha:', error);
   }
 
-  // Tengeneza HTML ya kila picha
-  const imageHTML = imageUrls.map((url, index) => `
-    <div style="margin:20px 0; text-align:center;">
+  if (!Array.isArray(captions)) {
+    captions = [];
+  }
 
-      <img
-        src="${url}"
-        alt="${post.title || 'Makala'}"
-        style="width:100%; border-radius:10px; display:block;">
+  // Tengeneza kadi ya makala
+  const card = document.createElement('div');
+  card.className = 'card';
 
-      ${
-        captions[index]
-          ? `<div style="
-              margin-top:8px;
-              font-size:15px;
-              font-style:italic;
-              color:#555;">
-              ${captions[index]}
-            </div>`
-          : ''
-      }
+  const title = document.createElement('h2');
+  title.textContent = post.title || '';
+  card.appendChild(title);
 
-    </div>
-  `);
-
-  // Angalia kama mwandishi ameweka alama za picha
   const content = post.content || '';
 
-  const hasImageMarkers =
-    /\[\[PICHA_\d+\]\]/i.test(content);
+  const markerRegex = /\[\[PICHA_(\d+)\]\]/gi;
+  const hasImageMarkers = markerRegex.test(content);
 
-  // Ingiza picha katika nafasi zilizoainishwa
+  // Tumia Set kuzuia picha kujirudia
   const usedImages = new Set();
 
+  // Tengeneza picha halisi kwa DOM
+  function createImage(index) {
 
-  // Badilisha mistari mipya ya maudhui kwanza
-  let renderedContent = content.replace(
-    /\n/g,
-    '<br>'
-  );
+    if (index < 0 || index >= imageUrls.length) {
+      return document.createTextNode('');
+    }
 
-  // Kisha ingiza picha katika nafasi zilizoainishwa
-  renderedContent = renderedContent.replace(
-    /\[\[PICHA_(\d+)\]\]/gi,
-    (marker, number) => {
+    const wrapper = document.createElement('div');
+    wrapper.style.margin = '20px 0';
+    wrapper.style.textAlign = 'center';
 
-      const index = Number(number) - 1;
+    const img = document.createElement('img');
+    img.src = imageUrls[index];
+    img.alt = post.title || 'Makala';
+    img.style.width = '100%';
+    img.style.borderRadius = '10px';
+    img.style.display = 'block';
+
+    wrapper.appendChild(img);
+
+    if (captions[index]) {
+      const caption = document.createElement('div');
+
+      caption.textContent = captions[index];
+      caption.style.marginTop = '8px';
+      caption.style.fontSize = '15px';
+      caption.style.fontStyle = 'italic';
+      caption.style.color = '#555';
+
+      wrapper.appendChild(caption);
+    }
+
+    usedImages.add(index);
+
+    return wrapper;
+  }
+
+  // Ongeza maandishi na kuhifadhi mistari mipya
+  function appendTextWithBreaks(parent, text) {
+
+    const lines = text.split('\n');
+
+    lines.forEach((line, index) => {
+
+      parent.appendChild(
+        document.createTextNode(line)
+      );
+
+      if (index < lines.length - 1) {
+        parent.appendChild(
+          document.createElement('br')
+        );
+      }
+
+    });
+  }
+
+  // Picha za makala za zamani zitaonekana juu
+  if (!hasImageMarkers) {
+
+    imageUrls.forEach((url, index) => {
+      card.appendChild(createImage(index));
+    });
+
+  }
+
+  // Tengeneza eneo la maudhui
+  const contentDiv = document.createElement('div');
+  contentDiv.className = 'makala-content';
+
+  if (hasImageMarkers) {
+
+    let lastIndex = 0;
+    let match;
+
+    // Rudisha regex kwenye mwanzo
+    markerRegex.lastIndex = 0;
+
+    while ((match = markerRegex.exec(content)) !== null) {
+
+      // Ongeza maandishi kabla ya alama
+      const textBefore = content.slice(
+        lastIndex,
+        match.index
+      );
+
+      appendTextWithBreaks(contentDiv, textBefore);
+
+      // Ingiza picha husika
+      const imageIndex = Number(match[1]) - 1;
 
       if (
-        index >= 0 &&
-        index < imageHTML.length
+        imageIndex >= 0 &&
+        imageIndex < imageUrls.length
       ) {
-        usedImages.add(index);
-        return imageHTML[index];
+        contentDiv.appendChild(
+          createImage(imageIndex)
+        );
       }
 
-      return '';
+      lastIndex = markerRegex.lastIndex;
     }
+
+    // Ongeza maandishi yaliyobaki
+    appendTextWithBreaks(
+      contentDiv,
+      content.slice(lastIndex)
+    );
+
+  } else {
+
+    appendTextWithBreaks(contentDiv, content);
+
+  }
+
+  card.appendChild(contentDiv);
+
+  // Ongeza picha ambazo hazina alama
+  if (hasImageMarkers) {
+
+    imageUrls.forEach((url, index) => {
+
+      if (!usedImages.has(index)) {
+        card.appendChild(createImage(index));
+      }
+
+    });
+
+  }
+
+  // Picha ya zamani ikiwa hakuna image_urls
+  if (!imageUrls.length && post.image_url) {
+
+    const img = document.createElement('img');
+
+    img.src = post.image_url;
+    img.alt = post.title || 'Makala';
+    img.style.width = '100%';
+    img.style.borderRadius = '10px';
+
+    card.appendChild(img);
+  }
+
+  // Kategoria
+  const category = document.createElement('p');
+
+  const categoryStrong = document.createElement('strong');
+  categoryStrong.textContent = 'Kategoria: ';
+
+  category.appendChild(categoryStrong);
+  category.appendChild(
+    document.createTextNode(post.category || 'Makala')
   );
 
-  // Picha ambazo hazijawekewa alama
-  // zitaonyeshwa baada ya maudhui
-  const remainingImages = imageHTML
-    .filter((html, index) => !usedImages.has(index))
-    .join('');
+  card.appendChild(category);
 
-  // Kwa makala za zamani zisizo na alama,
-  // picha zote zitaendelea kuonekana juu
-  const imagesAtTop = hasImageMarkers
-    ? ''
-    : imageHTML.join('');
+  // Sehemu ya kushiriki
+  const buttons = document.createElement('div');
+  buttons.className = 'buttons';
 
-  return `
-    <div class="card">
+  const whatsapp = document.createElement('a');
+  whatsapp.className = 'share';
+  whatsapp.href =
+    'https://wa.me/?text=' +
+    encodeURIComponent(post.title + ' - BABUU OLE KASUKU');
+  whatsapp.target = '_blank';
+  whatsapp.rel = 'noopener';
+  whatsapp.textContent = '📱 Shiriki WhatsApp';
 
-      <h2>${post.title || ''}</h2>
+  const facebook = document.createElement('a');
+  facebook.className = 'share';
+  facebook.href =
+    'https://www.facebook.com/sharer/sharer.php?u=' +
+    encodeURIComponent(
+      'https://chamwingi.github.io/babuu-ole-kasuku/'
+    );
+  facebook.target = '_blank';
+  facebook.rel = 'noopener';
+  facebook.textContent = '🔵 Shiriki Facebook';
 
-      ${imagesAtTop}
+  buttons.appendChild(whatsapp);
+  buttons.appendChild(facebook);
 
-      <div class="makala-content">
-        ${renderedContent}
-      </div>
+  card.appendChild(buttons);
 
-      ${hasImageMarkers ? remainingImages : ''}
+  // Onyesha makala kwenye ukurasa
+  makalaPosts.appendChild(card);
 
-      ${
-        !imageUrls.length && post.image_url
-          ? `<img
-               src="${post.image_url}"
-               alt="${post.title || 'Makala'}"
-               style="width:100%; border-radius:10px;">`
-          : ''
-      }
+});
 
-      <p>
-        <strong>Kategoria:</strong>
-        ${post.category || 'Makala'}
-      </p>
 
-      <div class="buttons">
-
-        <a
-          class="share"
-          href="https://wa.me/?text=${encodeURIComponent(
-            post.title + ' - BABUU OLE KASUKU'
-          )}"
-          target="_blank">
-          📱 Shiriki WhatsApp
-        </a>
-
-        <a
-          class="share"
-          href="https://www.facebook.com/sharer/sharer.php?u=https://chamwingi.github.io/babuu-ole-kasuku/"
-          target="_blank">
-          🔵 Shiriki Facebook
-        </a>
-
-      </div>
-
-    </div>
-  `;
-
-}).join('');
+ 
 
      
 
