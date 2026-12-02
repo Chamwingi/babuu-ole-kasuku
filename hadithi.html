@@ -298,13 +298,9 @@ data.forEach(post => {
         card.appendChild(paragraph);
         createImage(imageIndex);
 
-        const newParagraph = document.createElement('p');
-       
-        lastIndex = markerRegex.lastIndex;
+       paragraph = document.createElement('p');
 
-        // End this paragraph and continue after the image
-        card.appendChild(newParagraph);
-        paragraph = newParagraph;
+lastIndex = markerRegex.lastIndex;
       } else {
         appendTextWithBreaks(
           paragraph,
