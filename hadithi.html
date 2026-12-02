@@ -283,7 +283,7 @@ data.forEach(post => {
   if (hasImageMarkers) {
     markerRegex.lastIndex = 0;
 
-    const paragraph = document.createElement('p');
+   let paragraph = document.createElement('p');
     let lastIndex = 0;
     let match;
 
@@ -299,7 +299,7 @@ data.forEach(post => {
         createImage(imageIndex);
 
         const newParagraph = document.createElement('p');
-        paragraph.replaceWith(paragraph);
+       
         lastIndex = markerRegex.lastIndex;
 
         // End this paragraph and continue after the image
