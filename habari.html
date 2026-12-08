@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="sw">
 
@@ -142,12 +142,21 @@
    
   </div>
  
-  <div class="container">
+ <div class="container">
 
-  <h2 class="section-title" data-i18n="mixedNews">📰 Habari Mchanganyiko</h2>
+  <h2 class="section-title" data-i18n="mixedNews">
+    📰 Habari Mchanganyiko
+  </h2>
 
-    <div id="habari-posts">
+  <!-- ORODHA YA HABARI -->
+  <div class="card" id="habari-index">
+    <h3>📑 Orodha ya Habari</h3>
+    <ul id="habari-list">
+      <li>Inapakia orodha ya habari...</li>
+    </ul>
+  </div>
 
+  <div id="habari-posts">
       <div class="card">
         <h3>Inapakia habari...</h3>
         <p>Tafadhali subiri kidogo.</p>
@@ -328,22 +337,54 @@ function renderPostBody(post) {
         .order('id', { ascending: false });
 
 
-      if (error) {
+     if (error) {
 
-        console.error('Supabase error:', error);
+  console.error('Supabase error:', error);
 
-        document.querySelector('#habari-posts').innerHTML = `
-          <div class="card">
-            <h3>Hitilafu</h3>
-            <p>Habari hazikuweza kupakiwa.</p>
-          </div>
-        `;
+  document.querySelector('#habari-posts').innerHTML = `
+    <div class="card">
+      <h3>Hitilafu</h3>
+      <p>Habari hazikuweza kupakiwa.</p>
+    </div>
+  `;
 
-        return;
-      }
+  document.querySelector('#habari-list').innerHTML = `
+    <li>Orodha ya habari haikuweza kupakiwa.</li>
+  `;
+
+  return;
+}
+
+     const habariPosts = document.querySelector('#habari-posts');
+const habariList = document.querySelector('#habari-list');
 
 
-      const habariPosts = document.querySelector('#habari-posts');
+/* Hakikisha habari zipo kwanza */
+
+if (!data || data.length === 0) {
+  habariList.innerHTML = '<li>Hakuna habari bado.</li>';
+
+  habariPosts.innerHTML = `
+    <div class="card">
+      <h3>Hakuna habari bado</h3>
+      <p>Habari mpya zitaonekana hapa.</p>
+    </div>
+  `;
+
+  return;
+}
+
+/* Tengeneza orodha ya habari */
+
+if (habariList) {
+  habariList.innerHTML = data.map(post => `
+    <li style="margin-bottom:10px;">
+      <a href="#habari-${post.id}">
+        ${escapeHTML(post.title || 'Habari bila kichwa')}
+      </a>
+    </li>
+  `).join('');
+}
 const currentLanguage = localStorage.getItem("babuuLanguage") || "sw";
 
 const categoryText =
@@ -355,30 +396,18 @@ const whatsappText =
 const facebookText =
   currentLanguage === "en" ? "Share on Facebook" : "Shiriki Facebook";
 
-      if (!data || data.length === 0) {
+    
 
-        habariPosts.innerHTML = `
-          <div class="card">
-            <h3>Hakuna habari bado</h3>
-            <p>Habari mpya zitaonekana hapa.</p>
-          </div>
-        `;
+     habariPosts.innerHTML = data.map(post => `
 
-        return;
-      }
+  <div class="card" id="habari-${post.id}">
 
-
-      habariPosts.innerHTML = data.map(post => `
-
-        <div class="card">
-
-          <h2>${post.title || ''}</h2>
-
+    <h2>${escapeHTML(post.title || '')}</h2>
 
       ${renderPostBody(post)}
  <p>
   <strong>${categoryText}</strong>
-  ${post.category || 'Habari'}
+ ${escapeHTML(post.category || 'Habari')}
 </p>
 
           <div class="buttons">
@@ -425,4 +454,4 @@ const facebookText =
 </body>
  
 </html>
-```
+
