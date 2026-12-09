@@ -129,8 +129,12 @@
 
     <h2 class="section-title">🎭 Burudani Zetu</h2>
 
-    <div id="burudani-posts">
+<div class="card" id="burudani-list">
+  <h3>📋 Orodha ya Burudani</h3>
+  <p>Inapakia orodha...</p>
+</div>
 
+<div id="burudani-posts">
       <div class="card">
         <h3>Inapakia burudani...</h3>
         <p>Tafadhali subiri kidogo.</p>
@@ -160,106 +164,142 @@
     );
 
 
-    async function loadBurudani() {
+  
+async function loadBurudani() {
 
-      const { data, error } = await supabaseClient
-        .from('posts')
-        .select('*')
-        .eq('category', 'burudani')
-        .order('id', { ascending: false });
+  const { data, error } = await supabaseClient
+    .from('posts')
+    .select('*')
+    .eq('category', 'burudani')
+    .order('id', { ascending: false });
 
+  const burudaniPosts = document.querySelector('#burudani-posts');
+  const burudaniList = document.querySelector('#burudani-list');
 
-      if (error) {
+  if (error) {
+    console.error('Supabase error:', error);
 
-        console.error('Supabase error:', error);
+    burudaniList.innerHTML = `
+      <h3>📋 Orodha ya Burudani</h3>
+      <p>Orodha haikuweza kupakiwa.</p>
+    `;
 
-        document.querySelector('#burudani-posts').innerHTML = `
-          <div class="card">
-            <h3>Hitilafu</h3>
-            <p>Burudani hazikuweza kupakiwa.</p>
-          </div>
-        `;
+    burudaniPosts.innerHTML = `
+      <div class="card">
+        <h3>Hitilafu</h3>
+        <p>Burudani hazikuweza kupakiwa.</p>
+      </div>
+    `;
 
-        return;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    burudaniList.innerHTML = `
+      <h3>📋 Orodha ya Burudani</h3>
+      <p>Hakuna burudani bado.</p>
+    `;
+
+    burudaniPosts.innerHTML = `
+      <div class="card">
+        <h3>Hakuna burudani bado</h3>
+        <p>Burudani mpya zitaonekana hapa.</p>
+      </div>
+    `;
+
+    return;
+  }
+
+  // Tengeneza orodha ya majina
+  burudaniList.innerHTML = `
+    <h3>📋 Orodha ya Burudani</h3>
+
+    ${data.map(post => `
+      <p>
+        <a
+          href="#burudani-${post.id}"
+          style="color:#8b0000; font-weight:bold; text-decoration:none;">
+          ${post.title || 'Burudani bila kichwa'}
+        </a>
+      </p>
+    `).join('')}
+  `;
+
+  // Tengeneza kadi za burudani
+  burudaniPosts.innerHTML = data.map(post => {
+
+    let images = [];
+
+    try {
+      if (post.image_urls) {
+        images = Array.isArray(post.image_urls)
+          ? post.image_urls
+          : JSON.parse(post.image_urls);
       }
+    } catch (e) {
+      console.warn('Picha hazikuweza kusomwa:', post.id);
+    }
 
-
-      const burudaniPosts = document.querySelector('#burudani-posts');
-
-
-      if (!data || data.length === 0) {
-
-        burudaniPosts.innerHTML = `
-          <div class="card">
-            <h3>Hakuna burudani bado</h3>
-            <p>Burudani mpya zitaonekana hapa.</p>
-          </div>
-        `;
-
-        return;
+    if (!images || images.length === 0) {
+      if (post.image_url) {
+        images = [post.image_url];
       }
+    }
 
+    const imagesHTML = images.map(url => `
+      <img
+        src="${url}"
+        alt="${post.title || 'Burudani'}">
+    `).join('');
 
-      burudaniPosts.innerHTML = data.map(post => `
+    return `
+      <div class="card" id="burudani-${post.id}">
 
-        <div class="card">
+        <h2>${post.title || ''}</h2>
 
-          <h2>${post.title || ''}</h2>
+        ${imagesHTML}
 
+        <p>
+          ${(post.content || '').replace(/\n/g, '<br>')}
+        </p>
 
-          ${post.image_urls ? `
-            ${JSON.parse(post.image_urls).map(url => `
-              <img
-                src="${url}"
-                alt="${post.title || 'Burudani'}">
-            `).join('')}
-          ` : post.image_url ? `
-            <img
-              src="${post.image_url}"
-              alt="${post.title || 'Burudani'}">
-          ` : ''}
+        <p>
+          <strong>Kategoria:</strong>
+          ${post.category || 'Burudani'}
+        </p>
 
+        <div class="buttons">
 
-          <p>
-            ${(post.content || '').replace(/\n/g, '<br>')}
-          </p>
+          <a
+            class="share whatsapp"
+            href="https://wa.me/?text=${encodeURIComponent(
+              (post.title || '') + ' - BABUU OLE KASUKU'
+            )}"
+            target="_blank"
+            rel="noopener">
+            📱 Shiriki WhatsApp
+          </a>
 
-
-          <p>
-            <strong>Kategoria:</strong>
-            ${post.category || 'Burudani'}
-          </p>
-
-
-          <div class="buttons">
-
-            <a
-              class="share whatsapp"
-              href="https://wa.me/?text=${encodeURIComponent(
-                post.title + ' - BABUU OLE KASUKU'
-              )}"
-              target="_blank">
-              📱 Shiriki WhatsApp
-            </a>
-
-
-            <a
-              class="share facebook"
-              href="https://www.facebook.com/sharer/sharer.php?u=https://chamwingi.github.io/babuu-ole-kasuku/burudani.html"
-              target="_blank">
-              🔵 Shiriki Facebook
-            </a>
-
-          </div>
+          <a
+            class="share facebook"
+            href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+              'https://chamwingi.github.io/babuu-ole-kasuku/burudani.html#burudani-' + post.id
+            )}"
+            target="_blank"
+            rel="noopener">
+            🔵 Shiriki Facebook
+          </a>
 
         </div>
 
-      `).join('');
+      </div>
+    `;
+  }).join('');
 
-    }
+}
 
+loadBurudani();
 
-    loadBurudani();
 
   </script>
 
