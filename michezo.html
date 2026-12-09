@@ -106,9 +106,16 @@
 
   <div class="container">
 
-    <h2 class="section-title">⚽ Habari za Michezo</h2>
+   <h2 class="section-title">⚽ Habari za Michezo</h2>
 
-    <div id="michezo-posts">
+<!-- ORODHA YA VICHWA VYA HABARI ZA MICHEZO -->
+<div class="card" id="michezo-list">
+  <h3>📋 Orodha ya Habari za Michezo</h3>
+  <p>Inapakia orodha ya habari...</p>
+</div>
+
+<!-- HABARI ZA MICHEZO ZENYEWE -->
+<div id="michezo-posts">
       <div class="card">
         <h3>Inapakia habari za michezo...</h3>
         <p>Tafadhali subiri kidogo.</p>
@@ -162,27 +169,51 @@
 
 
     const michezoPosts = document.querySelector('#michezo-posts');
+const michezoList = document.querySelector('#michezo-list');
 
 
     console.log('MICHEZO DATA:', data);
     console.log('MICHEZO ERROR:', error);
 
+if (!data || data.length === 0) {
 
-    if (!data || data.length === 0) {
+  michezoList.innerHTML = `
+    <h3>📋 Orodha ya Habari za Michezo</h3>
+    <p>Hakuna habari za michezo bado.</p>
+  `;
 
-      michezoPosts.innerHTML = `
-        <div class="card">
-          <h3>Hakuna habari za michezo bado</h3>
-          <p>Habari mpya za michezo zitaonekana hapa.</p>
-        </div>
-      `;
+  michezoPosts.innerHTML = `
+    <div class="card">
+      <h3>Hakuna habari za michezo bado</h3>
+      <p>Habari mpya za michezo zitaonekana hapa.</p>
+    </div>
+  `;
 
-      return;
-    }
+  return;
+}
+   
 
 
    
-michezoPosts.innerHTML = data.map(post => {
+michezoPosts.innerHTML = '';
+
+michezoList.innerHTML = `
+  <h3>📋 Orodha ya Habari za Michezo</h3>
+`;
+
+data.forEach(post => {
+
+  const listLink = document.createElement('a');
+
+  listLink.href = '#michezo-' + post.id;
+  listLink.textContent = post.title || 'Habari bila kichwa';
+  listLink.style.display = 'block';
+  listLink.style.marginBottom = '10px';
+  listLink.style.color = '#8b0000';
+  listLink.style.fontWeight = 'bold';
+  listLink.style.textDecoration = 'none';
+
+  michezoList.appendChild(listLink);
 
   let imageUrls = [];
   let captions = [];
@@ -294,14 +325,40 @@ michezoPosts.innerHTML = data.map(post => {
       .join('');
 
   }).join('');
+  /* Tengeneza kadi ya habari */
 
-  /* Onyesha habari kwenye ukurasa */
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.id = 'michezo-' + post.id;
 
-  return `
-    <div class="card">
+  card.innerHTML = `
+    <h3>${post.title || ''}</h3>
 
-      <h3>${post.title || ''}</h3>
+    ${imagesHTML}
 
+    <div>
+      ${contentHTML}
+    </div>
+
+    <div class="buttons">
+      <a
+        class="share"
+        href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}"
+        target="_blank"
+        rel="noopener"
+      >Shiriki Facebook</a>
+
+      <a
+        class="share"
+        href="https://wa.me/?text=${encodeURIComponent((post.title || '') + ' ' + window.location.href)}"
+        target="_blank"
+        rel="noopener"
+      >Shiriki WhatsApp</a>
+    </div>
+  `;
+
+  michezoPosts.appendChild(card);
+ 
       ${imagesHTML}
 
       <div>
@@ -325,7 +382,7 @@ michezoPosts.innerHTML = data.map(post => {
     </div>
   `;
 
-}).join('');
+});
 
   }
 
