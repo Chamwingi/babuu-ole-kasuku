@@ -361,27 +361,7 @@ data.forEach(post => {
  
       ${imagesHTML}
 
-      <div>
-        ${contentHTML}
-      </div>
-
-      <div class="buttons">
-        <a
-          class="share"
-          href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}"
-          target="_blank"
-        >Shiriki Facebook</a>
-
-        <a
-          class="share"
-          href="https://wa.me/?text=${encodeURIComponent((post.title || '') + ' ' + window.location.href)}"
-          target="_blank"
-        >Shiriki WhatsApp</a>
-      </div>
-
-    </div>
-  `;
-
+    
 });
 
   }
