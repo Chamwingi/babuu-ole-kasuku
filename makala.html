@@ -118,11 +118,17 @@
   </nav>
 
   <div class="container">
+<h2 class="section-title">✍️ Makala Zetu</h2>
 
-    <h2 class="section-title">✍️ Makala Zetu</h2>
+<!-- ORODHA YA VICHWA VYA MAKALA -->
+<div class="card" id="makala-list">
+  <h3>📚 Orodha ya Makala</h3>
+  <p>Inapakia orodha ya makala...</p>
+</div>
 
-    <div id="makala-posts">
-
+<!-- MAKALA ZENYEWE -->
+<div id="makala-posts">
+   
       <div class="card">
         <h3>Inapakia makala...</h3>
         <p>Tafadhali subiri kidogo.</p>
@@ -176,25 +182,48 @@
       }
 
 
-      const makalaPosts = document.querySelector('#makala-posts');
+     const makalaPosts = document.querySelector('#makala-posts');
+const makalaList = document.querySelector('#makala-list');
 
 
-      if (!data || data.length === 0) {
+     if (!data || data.length === 0) {
 
-        makalaPosts.innerHTML = `
-          <div class="card">
-            <h3>Hakuna makala bado</h3>
-            <p>Makala mpya zitaonekana hapa.</p>
-          </div>
-        `;
+  makalaList.innerHTML = `
+    <h3>📚 Orodha ya Makala</h3>
+    <p>Hakuna makala bado.</p>
+  `;
 
-        return;
-      }
+  makalaPosts.innerHTML = `
+    <div class="card">
+      <h3>Hakuna makala bado</h3>
+      <p>Makala mpya zitaonekana hapa.</p>
+    </div>
+  `;
 
+  return;
+}
 
 makalaPosts.innerHTML = '';
 
+makalaList.innerHTML = `
+  <h3>📚 Orodha ya Makala</h3>
+`;
+
 data.forEach(post => {
+
+  // Tengeneza kiungo cha kichwa kwenye orodha
+  const listLink = document.createElement('a');
+
+  listLink.href = '#makala-' + post.id;
+  listLink.textContent = post.title || 'Makala bila kichwa';
+  listLink.style.display = 'block';
+  listLink.style.marginBottom = '10px';
+  listLink.style.color = '#8b0000';
+  listLink.style.fontWeight = 'bold';
+  listLink.style.textDecoration = 'none';
+
+  makalaList.appendChild(listLink);
+
 
   // Pata picha za makala
   let imageUrls = [];
@@ -231,8 +260,9 @@ data.forEach(post => {
   }
 
   // Tengeneza kadi ya makala
-  const card = document.createElement('div');
-  card.className = 'card';
+ const card = document.createElement('div');
+card.className = 'card';
+card.id = 'makala-' + post.id;
 
   const title = document.createElement('h2');
   title.textContent = post.title || '';
