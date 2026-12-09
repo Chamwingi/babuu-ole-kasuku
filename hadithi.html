@@ -140,20 +140,13 @@
 
 <!-- HADITHI ZENYEWE -->
 <div id="hadithi-posts">
-  <div class="card">
-    <h3>Inapakia hadithi...</h3>
-    <p>Tafadhali subiri kidogo.</p>
-  </div>
+  
 </div>
 
-      <div class="card">
-        <h3>Inapakia hadithi...</h3>
-        <p>Tafadhali subiri kidogo.</p>
-      </div>
+     
+    
 
-    </div>
-
-  </div>
+ 
 
   <footer>
     <p>© 2026 BABUU OLE KASUKU</p>
@@ -200,10 +193,13 @@
 
 
       const hadithiPosts = document.querySelector('#hadithi-posts');
-
+const hadithiList = document.querySelector('#hadithi-list');
 
       if (!data || data.length === 0) {
-
+hadithiList.innerHTML = `
+  <h3>📋 Orodha ya Hadithi</h3>
+  <p>Hakuna hadithi bado.</p>
+`;
         hadithiPosts.innerHTML = `
           <div class="card">
             <h3>Hakuna hadithi bado</h3>
@@ -216,6 +212,9 @@
 
 
     hadithiPosts.innerHTML = '';
+      hadithiList.innerHTML = `
+  <h3>📋 Orodha ya Hadithi</h3>
+`;
 
 function parseArray(value) {
   if (Array.isArray(value)) return value;
@@ -233,8 +232,21 @@ function parseArray(value) {
 }
 
 data.forEach(post => {
-  const card = document.createElement('div');
-  card.className = 'card';
+ const listLink = document.createElement('a');
+
+listLink.href = '#hadithi-' + post.id;
+listLink.textContent = post.title || 'Hadithi bila kichwa';
+listLink.style.display = 'block';
+listLink.style.marginBottom = '10px';
+listLink.style.color = '#8b0000';
+listLink.style.fontWeight = 'bold';
+listLink.style.textDecoration = 'none';
+
+hadithiList.appendChild(listLink);
+
+const card = document.createElement('div');
+card.className = 'card';
+card.id = 'hadithi-' + post.id;
 
   const title = document.createElement('h2');
   title.textContent = post.title || '';
