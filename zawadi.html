@@ -1,64 +1,177 @@
+
 <!DOCTYPE html>
 <html lang="sw">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>Zawadi - BABUU OLE KASUKU</title>
 
+  <meta name="description" content="Mashindano, zawadi, fursa na matokeo ya droo za BABUU OLE KASUKU.">
+
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       font-family: Arial, sans-serif;
-      background: #f7f7f7;
-      color: #222;
+      background: #f4f5f7;
+      color: #202b3a;
+      line-height: 1.6;
     }
 
     header {
-      background: #111;
+      background: #102846;
       color: white;
-      padding: 20px;
       text-align: center;
+      padding: 35px 15px;
+      border-bottom: 5px solid #d5ad45;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 30px;
+      letter-spacing: 1px;
+    }
+
+    header p {
+      margin: 8px 0 0;
+      color: #f3d77f;
     }
 
     .container {
-      max-width: 900px;
+      width: 92%;
+      max-width: 1000px;
       margin: 30px auto;
-      padding: 20px;
     }
 
-    .card {
+    .intro {
+      text-align: center;
+      padding: 20px 10px;
+    }
+
+    .intro h2 {
+      color: #102846;
+      font-size: 27px;
+    }
+
+    .intro p {
+      max-width: 700px;
+      margin: auto;
+      color: #555;
+    }
+
+    .section-card {
       background: white;
       padding: 25px;
-      border-radius: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin: 22px 0;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+      border-left: 5px solid #d5ad45;
     }
 
-    h1 {
-      margin: 0;
-    }
-
-    h2 {
+    .section-card h2 {
+      color: #102846;
       margin-top: 0;
+    }
+
+    .notice {
+      background: #f2f5f9;
+      border-radius: 8px;
+      padding: 18px;
+      text-align: center;
+      color: #536174;
+    }
+
+    .notice strong {
+      display: block;
+      color: #102846;
+      margin-bottom: 6px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .feature {
+      background: #f2f5f9;
+      border-radius: 9px;
+      padding: 18px;
+    }
+
+    .feature h3 {
+      color: #102846;
+      margin-top: 0;
+    }
+
+    .email-note {
+      background: #102846;
+      color: white;
+      padding: 22px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .email-note h3 {
+      color: #f3d77f;
+      margin-top: 0;
+    }
+
+    .rules {
+      padding-left: 22px;
+    }
+
+    .rules li {
+      margin-bottom: 10px;
     }
 
     .back {
       display: inline-block;
       margin-top: 20px;
-      padding: 10px 18px;
-      background: #111;
+      padding: 11px 22px;
+      background: #102846;
       color: white;
       text-decoration: none;
       border-radius: 6px;
     }
 
+    .back:hover {
+      background: #d5ad45;
+      color: #102846;
+    }
+
     footer {
-      margin-top: 40px;
-      padding: 20px;
+      margin-top: 45px;
+      padding: 25px 15px;
       text-align: center;
-      background: #111;
+      background: #102846;
       color: white;
+    }
+
+    footer p {
+      margin: 5px;
+    }
+
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 23px;
+      }
+
+      .intro h2 {
+        font-size: 23px;
+      }
+
+      .section-card {
+        padding: 19px;
+      }
+
+      .feature-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -66,60 +179,118 @@
 <body>
 
   <header>
-    <h1>🎁 BABUU OLE KASUKU</h1>
-    <p>Zawadi, Mashindano na Fursa</p>
+    <h1>🦜 BABUU OLE KASUKU</h1>
+    <p>ZAWADI, MASHINDANO NA FURSA</p>
   </header>
 
-  <div class="container">
+  <main class="container">
 
-    <div class="card">
-
-      <h2>🎁 Zawadi</h2>
-
-      <p>
-        Karibu kwenye sehemu ya Zawadi ya
-        BABUU OLE KASUKU.
-      </p>
+    <section class="intro">
+      <h2>🎁 Karibu kwenye Ukurasa wa Zawadi</h2>
 
       <p>
-        Hapa tutaweka taarifa kuhusu zawadi,
-        mashindano na fursa mbalimbali kwa
-        wasomaji wetu.
+        BABUU OLE KASUKU inathamini wasomaji wake.
+        Kupitia ukurasa huu utapata taarifa za mashindano,
+        zawadi, droo na fursa mbalimbali.
+        Endelea kutembelea ukurasa huu ili usikose nafasi
+        ya kushiriki.
       </p>
+    </section>
 
-      <h2>🏆 Mashindano</h2>
+    <section class="section-card">
+      <h2>🏆 Mashindano Yanayoendelea</h2>
+
+      <div class="notice">
+        <strong>Hakuna shindano linaloendelea kwa sasa.</strong>
+        Mashindano mapya yatatangazwa hapa pamoja na
+        maswali, masharti, zawadi na muda wa kushiriki.
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2>🎉 Matokeo ya Mashindano</h2>
+
+      <div class="notice">
+        <strong>Matokeo yatatangazwa hapa.</strong>
+        Baada ya kila shindano kukamilika, tutachapisha
+        taarifa za washindi na namba zao za ushiriki.
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2>🎥 Video za Droo</h2>
 
       <p>
-        Endelea kutembelea BABUU OLE KASUKU
-        ili kupata taarifa kuhusu mashindano
-        na zawadi mbalimbali.
+        Tunathamini uwazi na uaminifu. Droo zetu
+        zitarekodiwa na video zake zitawekwa hapa
+        ili wasomaji waweze kuona namna washindi
+        wanavyochaguliwa.
       </p>
 
-      <h2>🎉 Fursa za Wasomaji</h2>
+      <div class="notice">
+        <strong>Hakuna video iliyowekwa kwa sasa.</strong>
+        Video za droo zitaonekana hapa baada ya
+        mashindano kukamilika.
+      </div>
+    </section>
 
-      <p>
-        Wasomaji wetu watapata taarifa kuhusu
-        fursa mbalimbali na zawadi zitakazotolewa
-        kupitia tovuti hii.
-      </p>
+    <section class="section-card">
+      <h2>🎁 Zawadi Zilizotolewa</h2>
 
-      <p>
-        <strong>Endelea kutembelea tovuti yetu
-        ili usikose taarifa mpya.</strong>
-      </p>
+      <div class="notice">
+        <strong>Historia ya zawadi zetu.</strong>
+        Hapa tutaonyesha zawadi zilizotolewa na
+        taarifa za makabidhiano kwa kuzingatia
+        ridhaa ya wapokeaji.
+      </div>
+    </section>
 
+    <section class="section-card">
+      <h2>📜 Masharti na Kanuni za Mashindano</h2>
+
+      <ul class="rules">
+        <li>Kila shindano litakuwa na masharti yake maalumu.</li>
+        <li>Majibu yatatumwa kupitia barua pepe rasmi ya BABUU OLE KASUKU.</li>
+        <li>Majibu yatahakikiwa kabla ya mshiriki kupewa namba.</li>
+        <li>Kila mshiriki ataruhusiwa kupata nafasi moja tu kwa kila shindano.</li>
+        <li>Washiriki wenye majibu sahihi wataingia kwenye droo ya bahati nasibu.</li>
+        <li>Droo itafanyika kwa utaratibu wa uwazi na kurekodiwa.</li>
+        <li>Idadi ya washindi itatangazwa kabla ya kila shindano.</li>
+        <li>Taarifa binafsi za washiriki zitalindwa na hazitawekwa hadharani.</li>
+      </ul>
+    </section>
+
+    <section class="section-card">
+      <h2>📩 Mawasiliano ya Mashindano</h2>
+
+      <div class="email-note">
+        <h3>Wasiliana na BABUU OLE KASUKU</h3>
+
+        <p>
+          Majibu ya mashindano yatatumwa kupitia
+          barua pepe maalumu ya website yetu.
+        </p>
+
+        <p>
+          Anwani rasmi ya mashindano itatangazwa
+          pamoja na taarifa za shindano.
+        </p>
+      </div>
+    </section>
+
+    <div style="text-align:center;">
       <a href="index.html" class="back">
         ← Rudi Nyumbani
       </a>
-
     </div>
 
-  </div>
+  </main>
 
   <footer>
-    <p>© 2026 BABUU OLE KASUKU</p>
+    <p>🦜 BABUU OLE KASUKU</p>
+    <p>Zawadi, Mashindano na Fursa</p>
+    <p>© 2026 BABUU OLE KASUKU. Haki zote zimehifadhiwa.</p>
   </footer>
 
 </body>
-
 </html>
