@@ -202,8 +202,17 @@
   onclick="document.querySelector('#ads-section').scrollIntoView({behavior:'smooth'})">
   📢 SIMAMIA MATANGAZO
 </button>
-     <button type="button" onclick="editPost(${post.id})">✏️ Hariri</button>
-<button type="button" onclick="deletePost(${post.id})">🗑️ Futa</button>
+      <button
+  type="button"
+  id="competition-menu-button"
+  style="display:none;"
+  onclick="
+    document.querySelector('#competition-admin-section').style.display='block';
+    document.querySelector('#competition-admin-section').scrollIntoView({behavior:'smooth'});
+  ">
+  🎁 SIMAMIA ZAWADI
+</button>
+    
      <button type="button" onclick="document.querySelector('#search-section').scrollIntoView({behavior:'smooth'})">🔎 Tafuta</button>
     </div>
     
@@ -331,6 +340,59 @@
 </button>
 
 </div>
+ <!-- SEHEMU YA USIMAMIZI WA ZAWADI -->
+<section id="competition-admin-section" style="display:none; margin-top:30px;">
+
+  <h2>🎁 USIMAMIZI WA ZAWADI</h2>
+  <p>Unda mashindano, pitia maombi na simamia washindi.</p>
+
+  <hr>
+
+  <h3>➕ Tengeneza Shindano Jipya</h3>
+
+  <form id="competition-form">
+
+    <label>Jina la shindano</label>
+    <input type="text" id="competition-title" required>
+
+    <label>Maelezo ya shindano</label>
+    <textarea id="competition-description"></textarea>
+
+    <label>Swali la shindano</label>
+    <textarea id="competition-question" required></textarea>
+
+    <label>Zawadi zitakazotolewa</label>
+    <textarea id="competition-prize" required></textarea>
+
+    <label>Tarehe ya kuanza</label>
+    <input type="datetime-local" id="competition-start">
+
+    <label>Tarehe ya mwisho</label>
+    <input type="datetime-local" id="competition-end">
+
+    <label>Idadi ya washindi</label>
+    <input type="number" id="competition-winners" min="1" value="1" required>
+
+    <button type="submit">HIFADHI SHINDANO</button>
+
+  </form>
+
+  <hr>
+
+  <h3>📋 Mashindano Yaliyopo</h3>
+  <div id="competitions-list">
+    <p>Mashindano yataonekana hapa.</p>
+  </div>
+
+  <hr>
+
+  <h3>📨 Maombi ya Washiriki</h3>
+  <div id="competition-entries-list">
+    <p>Maombi ya washiriki yataonekana hapa.</p>
+  </div>
+
+</section>
+<!-- MWISHO WA USIMAMIZI WA ZAWADI -->
   </main>
 
   <footer>
@@ -351,7 +413,30 @@ const loginButton = document.querySelector('#login-button');
 const loginMessage = document.querySelector('#login-message');
 const loginSection = document.querySelector('#login-section');
 const adminDashboard = document.querySelector('#admin-dashboard');
+    
+const competitionMenuButton = document.querySelector('#competition-menu-button');
+const competitionAdminSection = document.querySelector('#competition-admin-section');
 
+// KUTHIBITISHA RUHUSA YA MSIMAMIZI WA ZAWADI
+async function checkCompetitionAdmin() {
+  const { data, error } = await supabaseClient.rpc('is_competition_admin');
+
+  if (error) {
+    console.error('Hitilafu ya kuthibitisha msimamizi wa Zawadi:', error);
+    competitionMenuButton.style.display = 'none';
+    return false;
+  }
+
+  const isAdmin = data === true;
+
+  competitionMenuButton.style.display = isAdmin ? 'block' : 'none';
+
+  if (!isAdmin) {
+    competitionAdminSection.style.display = 'none';
+  }
+
+  return isAdmin;
+}
 loginButton.addEventListener('click', async function () {
 
   const email = document.querySelector('#login-email').value.trim();
@@ -384,13 +469,17 @@ loginButton.addEventListener('click', async function () {
   loginMessage.textContent = 'Umefanikiwa kuingia.';
   loginMessage.style.color = 'green';
 
-   loginSection.style.display = 'none';
-  adminDashboard.style.display = 'block';
+  loginSection.style.display = 'none';
+adminDashboard.style.display = 'block';
 
- loadPostsForEdit();
+loadPostsForEdit();
 loadAds();
 
+await checkCompetitionAdmin();
+
 console.log('Admin ameingia:', data.user.email);
+
+
 });
   const publishButton = document.querySelector('#publish-news');
 let editingPostId = null;
