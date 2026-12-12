@@ -1387,6 +1387,82 @@ async function deleteAd(id) {
 
 // MWISHO WA MFUMO WA MATANGAZO
 
+// ======================================
+// KUTENGENEZA NA KUHIFADHI SHINDANO
+// ======================================
+
+const competitionForm = document.querySelector('#competition-form');
+
+competitionForm.addEventListener('submit', async function (event) {
+  event.preventDefault();
+
+  const submitButton = competitionForm.querySelector('button[type="submit"]');
+
+  if (submitButton.disabled) return;
+
+  const title = document.querySelector('#competition-title').value.trim();
+  const description = document.querySelector('#competition-description').value.trim();
+  const question = document.querySelector('#competition-question').value.trim();
+  const prize = document.querySelector('#competition-prize').value.trim();
+  const startValue = document.querySelector('#competition-start').value;
+  const endValue = document.querySelector('#competition-end').value;
+  const winners = Number(document.querySelector('#competition-winners').value);
+
+  if (!title || !question || !prize || !Number.isInteger(winners) || winners < 1) {
+    alert('Tafadhali jaza taarifa zote zinazohitajika kwa usahihi.');
+    return;
+  }
+
+  const startDate = startValue ? new Date(startValue) : null;
+  const endDate = endValue ? new Date(endValue) : null;
+
+  if (startDate && endDate && endDate <= startDate) {
+    alert('Tarehe ya mwisho lazima iwe baada ya tarehe ya kuanza.');
+    return;
+  }
+
+  submitButton.disabled = true;
+  submitButton.textContent = 'Inahifadhi...';
+
+  try {
+    const { data: authData, error: authError } =
+      await supabaseClient.auth.getUser();
+
+    if (authError || !authData.user) {
+      throw new Error('Tafadhali ingia kwanza kama msimamizi.');
+    }
+
+    const { error } = await supabaseClient
+      .from('competitions')
+      .insert([{
+        title: title,
+        description: description || null,
+        question: question,
+        prize_description: prize,
+        starts_at: startDate ? startDate.toISOString() : null,
+        ends_at: endDate ? endDate.toISOString() : null,
+        max_winners: winners,
+        status: 'draft',
+        created_by: authData.user.id
+      }]);
+
+    if (error) throw error;
+
+    alert('Shindano limehifadhiwa kama rasimu. Halijachapishwa kwa umma.');
+
+    competitionForm.reset();
+    document.querySelector('#competition-winners').value = 1;
+
+  } catch (error) {
+    console.error('Hitilafu ya kuhifadhi shindano:', error);
+    alert('Shindano halikuweza kuhifadhiwa: ' + error.message);
+
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = 'HIFADHI SHINDANO';
+  }
+});
+
     const searchInput = document.querySelector('#search-input');
     const searchResults = document.querySelector('#search-results');
 
