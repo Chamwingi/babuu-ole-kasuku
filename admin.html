@@ -199,6 +199,11 @@
       <button>🖼️ Ongeza Picha</button>
       <button
   type="button"
+  onclick="document.querySelector('#music-admin-section').scrollIntoView({behavior:'smooth'})">
+  🎵 SIMAMIA MUZIKI
+</button>
+      <button
+  type="button"
   onclick="document.querySelector('#ads-section').scrollIntoView({behavior:'smooth'})">
   📢 SIMAMIA MATANGAZO
 </button>
@@ -216,6 +221,57 @@
      <button type="button" onclick="document.querySelector('#search-section').scrollIntoView({behavior:'smooth'})">🔎 Tafuta</button>
     </div>
     
+<!-- SIMAMIA MUZIKI -->
+<div class="add-news" id="music-admin-section">
+
+  <h2>🎵 SIMAMIA MUZIKI</h2>
+
+  <label for="music-title">Jina la Wimbo</label>
+  <input type="text" id="music-title"
+    placeholder="Andika jina la wimbo">
+
+  <label for="music-artist">Msanii</label>
+  <input type="text" id="music-artist"
+    placeholder="Jina la msanii">
+
+  <label for="music-category">Aina ya Muziki</label>
+  <input type="text" id="music-category"
+    placeholder="Mfano: Rhumba">
+
+  <label for="music-description">Maelezo ya Wimbo</label>
+  <textarea id="music-description"
+    placeholder="Andika maelezo ya wimbo"></textarea>
+
+  <label for="music-audio">🎧 Chagua Faili la MP3</label>
+  <input type="file" id="music-audio"
+    accept="audio/mpeg,audio/mp3">
+
+  <label for="music-image">🖼️ Picha ya Wimbo</label>
+  <input type="file" id="music-image"
+    accept="image/*">
+
+  <label for="music-youtube">Kiungo cha YouTube</label>
+  <input type="url" id="music-youtube"
+    placeholder="https://www.youtube.com/...">
+
+  <button type="button" id="publish-music"
+    class="publish">
+    🎵 HIFADHI WIMBO
+  </button>
+
+  <div id="music-message"></div>
+
+  <hr>
+
+  <h3>🎼 Nyimbo Zilizohifadhiwa</h3>
+
+  <div id="music-list">
+    Inapakia nyimbo...
+  </div>
+
+</div>
+<!-- MWISHO WA SIMAMIA MUZIKI -->
+
 <!-- SIMAMIA MATANGAZO -->
 <div class="add-news" id="ads-section">
 
