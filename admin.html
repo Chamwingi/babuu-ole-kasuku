@@ -1579,6 +1579,177 @@ searchButton.addEventListener('click', function () {
   searchInput.dispatchEvent(new Event('input'));
 });
  
+// ==========================================
+// BABUU OLE KASUKU - MUSIC STUDIO
+// ==========================================
+
+const musicPublishButton = document.querySelector('#publish-music');
+const musicMessage = document.querySelector('#music-message');
+const musicList = document.querySelector('#music-list');
+
+function musicSafeText(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;'
+  })[char]);
+}
+
+async function loadMusicList() {
+  musicList.textContent = 'Inapakia nyimbo...';
+
+  const { data, error } = await supabaseClient
+    .from('music')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    musicList.textContent = 'Imeshindikana kupakia nyimbo: ' + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    musicList.textContent = 'Bado hakuna nyimbo zilizohifadhiwa.';
+    return;
+  }
+
+  musicList.innerHTML = data.map(song => `
+    <div style="padding:15px; margin:12px 0; border:1px solid #ddd; border-radius:8px;">
+      ${song.image_url ? `
+        <img src="${musicSafeText(song.image_url)}"
+             alt="Picha ya wimbo"
+             style="width:100px; height:100px; object-fit:cover;">
+      ` : ''}
+
+      <h3>${musicSafeText(song.title)}</h3>
+      <p>Msanii: ${musicSafeText(song.artist)}</p>
+      <p>Aina: ${musicSafeText(song.category)}</p>
+      <p>${musicSafeText(song.description)}</p>
+
+      ${song.audio_url ? `
+        <audio controls preload="none" style="width:100%;">
+          <source src="${musicSafeText(song.audio_url)}" type="audio/mpeg">
+        </audio>
+      ` : '<p>Faili la sauti halipo.</p>'}
+
+      ${song.youtube_url ? `
+        <p><a href="${musicSafeText(song.youtube_url)}"
+          target="_blank" rel="noopener">Tazama YouTube</a></p>
+      ` : ''}
+    </div>
+  `).join('');
+}
+
+musicPublishButton.addEventListener('click', async function () {
+  const title = document.querySelector('#music-title').value.trim();
+  const artist = document.querySelector('#music-artist').value.trim();
+  const category = document.querySelector('#music-category').value.trim();
+  const description = document.querySelector('#music-description').value.trim();
+  const youtubeUrl = document.querySelector('#music-youtube').value.trim();
+
+  const audioFile = document.querySelector('#music-audio').files[0];
+  const imageFile = document.querySelector('#music-image').files[0];
+
+  if (!title || !artist || !audioFile) {
+    musicMessage.textContent = 'Tafadhali jaza jina la wimbo, msanii na chagua MP3.';
+    return;
+  }
+
+  if (audioFile.type !== 'audio/mpeg' &&
+      !audioFile.name.toLowerCase().endsWith('.mp3')) {
+    musicMessage.textContent = 'Tafadhali chagua faili la MP3.';
+    return;
+  }
+
+  musicPublishButton.disabled = true;
+  musicMessage.textContent = 'Tunasubiri kupakia wimbo...';
+
+  try {
+    const { data: userData, error: userError } =
+      await supabaseClient.auth.getUser();
+
+    if (userError || !userData.user) {
+      throw new Error('Tafadhali ingia kwanza kwenye Admin Dashboard.');
+    }
+
+    const uniqueName = Date.now() + '-' +
+      Math.random().toString(36).slice(2);
+
+    const audioPath = uniqueName + '.mp3';
+
+    const { error: audioError } = await supabaseClient
+      .storage
+      .from('music-audio')
+      .upload(audioPath, audioFile);
+
+    if (audioError) throw audioError;
+
+    const { data: audioPublic } = supabaseClient
+      .storage
+      .from('music-audio')
+      .getPublicUrl(audioPath);
+
+    let imageUrl = null;
+
+    if (imageFile) {
+      const imageExtension =
+        imageFile.name.split('.').pop().toLowerCase();
+
+      const imagePath = 'muziki/' + uniqueName + '.' + imageExtension;
+
+      const { error: imageError } = await supabaseClient
+        .storage
+        .from('image_url')
+        .upload(imagePath, imageFile);
+
+      if (imageError) throw imageError;
+
+      const { data: imagePublic } = supabaseClient
+        .storage
+        .from('image_url')
+        .getPublicUrl(imagePath);
+
+      imageUrl = imagePublic.publicUrl;
+    }
+
+    const { error: saveError } = await supabaseClient
+      .from('music')
+      .insert([{
+        title: title,
+        artist: artist,
+        category: category,
+        description: description,
+        youtube_url: youtubeUrl || null,
+        audio_url: audioPublic.publicUrl,
+        image_url: imageUrl
+      }]);
+
+    if (saveError) throw saveError;
+
+    musicMessage.textContent = 'Hongera! Wimbo umehifadhiwa kikamilifu.';
+
+    document.querySelector('#music-title').value = '';
+    document.querySelector('#music-artist').value = '';
+    document.querySelector('#music-category').value = '';
+    document.querySelector('#music-description').value = '';
+    document.querySelector('#music-youtube').value = '';
+    document.querySelector('#music-audio').value = '';
+    document.querySelector('#music-image').value = '';
+
+    await loadMusicList();
+
+  } catch (error) {
+    musicMessage.textContent = 'Hitilafu: ' + error.message;
+  } finally {
+    musicPublishButton.disabled = false;
+  }
+});
+
+// Pakia orodha ya nyimbo wakati Dashboard inapofunguliwa
+loadMusicList();
+
 </script>
 </body>
 </html>
