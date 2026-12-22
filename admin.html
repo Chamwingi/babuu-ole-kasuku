@@ -1597,50 +1597,76 @@ function musicSafeText(value) {
   })[char]);
 }
 
-async function loadMusicList() {
-  musicList.textContent = 'Inapakia nyimbo...';
 
-  const { data, error } = await supabaseClient
-    .from('music')
-    .select('*')
-    .order('created_at', { ascending: false });
+function getMusicStoragePath(publicUrl, bucket) {
+  if (!publicUrl) return null;
 
-  if (error) {
-    musicList.textContent = 'Imeshindikana kupakia nyimbo: ' + error.message;
-    return;
-  }
+  const marker = '/storage/v1/object/public/' + bucket + '/';
+  const position = publicUrl.indexOf(marker);
 
-  if (!data || data.length === 0) {
-    musicList.textContent = 'Bado hakuna nyimbo zilizohifadhiwa.';
-    return;
-  }
+  if (position === -1) return null;
 
-  musicList.innerHTML = data.map(song => `
-    <div style="padding:15px; margin:12px 0; border:1px solid #ddd; border-radius:8px;">
-      ${song.image_url ? `
-        <img src="${musicSafeText(song.image_url)}"
-             alt="Picha ya wimbo"
-             style="width:100px; height:100px; object-fit:cover;">
-      ` : ''}
-
-      <h3>${musicSafeText(song.title)}</h3>
-      <p>Msanii: ${musicSafeText(song.artist)}</p>
-      <p>Aina: ${musicSafeText(song.category)}</p>
-      <p>${musicSafeText(song.description)}</p>
-
-      ${song.audio_url ? `
-        <audio controls preload="none" style="width:100%;">
-          <source src="${musicSafeText(song.audio_url)}" type="audio/mpeg">
-        </audio>
-      ` : '<p>Faili la sauti halipo.</p>'}
-
-      ${song.youtube_url ? `
-        <p><a href="${musicSafeText(song.youtube_url)}"
-          target="_blank" rel="noopener">Tazama YouTube</a></p>
-      ` : ''}
-    </div>
-  `).join('');
+  return decodeURIComponent(
+    publicUrl.slice(position + marker.length).split('?')[0]
+  );
 }
+
+musicList.addEventListener('click', async function(event) {
+  const button = event.target.closest('[data-delete-music]');
+
+  if (!button) return;
+
+  const songId = button.dataset.deleteMusic;
+
+  if (!confirm('Una uhakika unataka kufuta wimbo huu kabisa?')) {
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'Inafuta...';
+
+  try {
+    const { data: song, error: findError } = await supabaseClient
+      .from('music')
+      .select('id, audio_url, image_url')
+      .eq('id', songId)
+      .single();
+
+    if (findError) throw findError;
+
+    const { error: deleteError } = await supabaseClient
+      .from('music')
+      .delete()
+      .eq('id', songId);
+
+    if (deleteError) throw deleteError;
+
+    const audioPath = getMusicStoragePath(song.audio_url, 'music-audio');
+    const imagePath = getMusicStoragePath(song.image_url, 'image_url');
+
+    if (audioPath) {
+      const { error } = await supabaseClient
+        .storage.from('music-audio').remove([audioPath]);
+
+      if (error) console.error('Audio haikuondolewa:', error);
+    }
+
+    if (imagePath) {
+      const { error } = await supabaseClient
+        .storage.from('image_url').remove([imagePath]);
+
+      if (error) console.error('Picha haikuondolewa:', error);
+    }
+
+    alert('Wimbo umeondolewa kwenye tovuti.');
+    await loadMusicList();
+
+  } catch (error) {
+    alert('Imeshindikana kufuta wimbo: ' + error.message);
+    button.disabled = false;
+    button.textContent = '🗑️ FUTA WIMBO';
+  }
+});
 
 musicPublishButton.addEventListener('click', async function () {
   const title = document.querySelector('#music-title').value.trim();
