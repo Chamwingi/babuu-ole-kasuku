@@ -1597,6 +1597,64 @@ function musicSafeText(value) {
   })[char]);
 }
 
+async function loadMusicList() {
+  musicList.textContent = 'Inapakia nyimbo...';
+
+  const { data, error } = await supabaseClient
+    .from('music')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    musicList.textContent =
+      'Imeshindikana kupakia nyimbo: ' + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    musicList.textContent =
+      'Bado hakuna nyimbo zilizohifadhiwa.';
+    return;
+  }
+
+  musicList.innerHTML = data.map(song => `
+    <div style="padding:15px; margin:12px 0;
+      border:1px solid #ddd; border-radius:8px;">
+
+      ${song.image_url ? `
+        <img src="${musicSafeText(song.image_url)}"
+          alt="Picha ya wimbo"
+          style="width:100px; height:100px; object-fit:cover;">
+      ` : ''}
+
+      <h3>${musicSafeText(song.title)}</h3>
+      <p>Msanii: ${musicSafeText(song.artist)}</p>
+      <p>Aina: ${musicSafeText(song.category)}</p>
+      <p>${musicSafeText(song.description)}</p>
+
+      ${song.audio_url ? `
+        <audio controls preload="none" style="width:100%;">
+          <source src="${musicSafeText(song.audio_url)}"
+            type="audio/mpeg">
+        </audio>
+      ` : '<p>Faili la sauti halipo.</p>'}
+
+      ${song.youtube_url ? `
+        <p><a href="${musicSafeText(song.youtube_url)}"
+          target="_blank" rel="noopener">Tazama YouTube</a></p>
+      ` : ''}
+
+      <button type="button"
+        data-delete-music="${musicSafeText(song.id)}"
+        style="background:#b00000;color:white;padding:10px 18px;
+        border:0;border-radius:6px;cursor:pointer;margin-top:12px;">
+        🗑️ FUTA WIMBO
+      </button>
+
+    </div>
+  `).join('');
+}
+
 
 function getMusicStoragePath(publicUrl, bucket) {
   if (!publicUrl) return null;
