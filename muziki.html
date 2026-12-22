@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muziki | BABUU OLE KASUKU</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f4f4;
+  color: #222;
+}
+
+header {
+  background: #8b0000;
+  color: white;
+  text-align: center;
+  padding: 28px 15px;
+}
+
+header h1 {
+  margin: 0 0 10px;
+}
+
+header p {
+  margin: 0;
+}
+
+nav {
+  background: #650000;
+  padding: 12px;
+  text-align: center;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 25px auto;
+  padding: 15px;
+}
+
+.intro {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.music-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.song {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 9px #00000018;
+  padding-bottom: 18px;
+}
+
+.song img {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  background: #ddd;
+}
+
+.song-content {
+  padding: 15px;
+}
+
+.song h3 {
+  margin: 5px 0 10px;
+  color: #8b0000;
+}
+
+.song p {
+  line-height: 1.5;
+}
+
+.song audio {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.youtube {
+  display: inline-block;
+  margin-top: 12px;
+  color: #b00000;
+  font-weight: bold;
+}
+
+.message {
+  text-align: center;
+  padding: 25px;
+  background: white;
+  border-radius: 10px;
+}
+
+footer {
+  background: #222;
+  color: white;
+  text-align: center;
+  padding: 20px;
+  margin-top: 40px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🎵 BABUU OLE KASUKU</h1>
+  <p>Karibu katika ukumbi wetu wa muziki</p>
+</header>
+
+<nav>
+  <a href="index.html">RUDI UKURASA MKUU</a>
+</nav>
+
+<main class="container">
+
+  <div class="intro">
+    <h2>🎼 MUZIKI WETU</h2>
+    <p>Sikiliza nyimbo mbalimbali kutoka BABUU OLE KASUKU.</p>
+  </div>
+
+  <div id="music-list" class="music-list">
+    <div class="message">Inapakia nyimbo zetu...</div>
+  </div>
+
+</main>
+
+<footer>
+  © 2026 BABUU OLE KASUKU | Sauti ya Jamii
+</footer>
+
+<script>
+const SUPABASE_URL = 'https://tykxdrucylyamvhgfjdq.supabase.co';
+
+// Weka hapa Supabase publishable key kutoka admin.html
+const SUPABASE_KEY = 'WEKA_PUBLISHABLE_KEY_HAPA';
+
+const supabaseClient = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+function safeText(value) {
+  return String(value || '').replace(/[&<>"']/g, function(char) {
+    return {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#039;'
+    }[char];
+  });
+}
+
+async function loadMusic() {
+  const musicList = document.getElementById('music-list');
+
+  const { data, error } = await supabaseClient
+    .from('music')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    musicList.innerHTML =
+      '<div class="message">Samahani, nyimbo hazikuweza kupakiwa kwa sasa.</div>';
+    console.error(error);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    musicList.innerHTML =
+      '<div class="message">Bado hakuna nyimbo zilizowekwa.</div>';
+    return;
+  }
+
+  musicList.innerHTML = data.map(song => `
+    <article class="song">
+
+      ${song.image_url
+        ? `<img src="${safeText(song.image_url)}" alt="Picha ya wimbo">`
+        : `<div style="height:210px;background:#eee;display:grid;place-items:center;font-size:55px">🎵</div>`
+      }
+
+      <div class="song-content">
+        <h3>${safeText(song.title)}</h3>
+
+        <p><strong>Msanii:</strong> ${safeText(song.artist)}</p>
+
+        ${song.category
+          ? `<p><strong>Aina:</strong> ${safeText(song.category)}</p>`
+          : ''
+        }
+
+        ${song.description
+          ? `<p>${safeText(song.description)}</p>`
+          : ''
+        }
+
+        ${song.audio_url
+          ? `<audio controls preload="none">
+               <source src="${safeText(song.audio_url)}" type="audio/mpeg">
+               Kivinjari chako hakiwezi kucheza sauti hii.
+             </audio>`
+          : ''
+        }
+
+        ${song.youtube_url
+          ? `<a class="youtube" href="${safeText(song.youtube_url)}"
+               target="_blank" rel="noopener noreferrer">
+               ▶ TAZAMA YOUTUBE
+             </a>`
+          : ''
+        }
+
+      </div>
+    </article>
+  `).join('');
+}
+
+loadMusic();
+</script>
+
+</body>
+</html>
